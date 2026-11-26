@@ -1,0 +1,538 @@
+```html
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- ওয়েবসাইটের টাইটেল (এখানে আপনার পছন্দের নাম দিতে পারেন) -->
+    <title>তোমার জন্য আমার ভালোবাসা ❤️ | For My Favorite Person</title>
+    
+    <!-- Tailwind CSS লোড করা হচ্ছে -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- বাংলা ও ইংরেজি রোমান্টিক ফন্ট (Hind Siliguri & Dancing Script) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Confetti অ্যানিমেশনের জন্য লাইব্রেরি -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* কাস্টম ফন্ট ও অ্যানিমেশন সেটিংস */
+        body {
+            font-family: 'Hind Siliguri', sans-serif;
+            background: linear-gradient(135deg, #fff0f5 0%, #ffe4e1 35%, #f8bbd0 70%, #f3e5f5 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #4a1525;
+        }
+
+        .font-romantic {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        /* গ্লাস-মরফিজম (কাঁচের মতো স্বচ্ছ) কার্ড ডিজাইন */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 32px 0 rgba(219, 39, 119, 0.12);
+        }
+
+        /* ভাসমান হার্ট (Floating Hearts) অ্যানিমেশন */
+        .floating-heart {
+            position: fixed;
+            bottom: -10vh;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatUp linear forwards;
+            opacity: 0.7;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) scale(0.8) rotate(0deg);
+                opacity: 0;
+            }
+            20% {
+                opacity: 0.7;
+            }
+            80% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(-115vh) scale(1.2) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* কার্ড ফ্লিপ (Flip Card) অ্যানিমেশন */
+        .flip-card {
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+            background: linear-gradient(135deg, #ec4899 0%, #be185d 100%);
+            color: white;
+        }
+
+        /* পালস হার্ট অ্যানিমেশন */
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.12); }
+            50% { transform: scale(1); }
+            75% { transform: scale(1.18); }
+        }
+        .animate-heartbeat {
+            animation: heartbeat 1.8s infinite;
+        }
+
+        /* টাইপিং কার্সার */
+        .typing-cursor::after {
+            content: '|';
+            animation: blink 1s infinite;
+            color: #db2777;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* স্মুথ ফেড-ইন */
+        .fade-in {
+            animation: fadeIn 1s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="relative selection:bg-pink-300 selection:text-pink-900">
+
+    <!-- ব্যাকগ্রাউন্ডে ভাসমান হার্টের কন্টেইনার -->
+    <div id="hearts-container" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+    <!-- =====================================================================
+         ১. প্রবেশদ্বার / এনভেলপ স্ক্রিন (Entrance Screen)
+         ===================================================================== -->
+    <div id="entrance-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center p-4 bg-gradient-to-br from-pink-100 via-rose-200 to-purple-200 transition-opacity duration-700">
+        <div class="glass-card max-w-md w-full rounded-3xl p-8 text-center shadow-2xl border-2 border-white/90 transform transition hover:scale-[1.01]">
+            <div class="text-6xl mb-4 animate-heartbeat">💌</div>
+            <p class="font-romantic text-2xl text-pink-600 mb-1">A Special Delivery</p>
+            
+            <!-- এখানে প্রিয় মানুষের নাম পরিবর্তন করতে পারেন -->
+            <h1 class="text-2xl sm:text-3xl font-bold text-rose-900 mb-3">
+                প্রিয় <span id="partner-name-intro" class="text-pink-600">জান</span>, তোমার জন্য...
+            </h1>
+            
+            <p class="text-rose-700/90 text-base mb-8 leading-relaxed">
+                আমার মনের ভেতরের কিছু না বলা কথা আর ভালোবাসা তোমার জন্য সাজিয়ে রেখেছি।
+            </p>
+            
+            <button id="open-heart-btn" class="w-full py-4 px-6 rounded-full bg-gradient-to-r from-pink-500 via-rose-500 to-red-500 text-white font-semibold text-lg shadow-lg shadow-pink-500/30 hover:shadow-pink-500/50 transform hover:-translate-y-0.5 active:scale-95 transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer">
+                <span>আমার হৃদয় খুলে দেখো</span>
+                <span class="text-xl">❤️</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         ২. মূল ওয়েবসাইট কন্টেন্ট (Main Content - শুরুতে লুকানো থাকবে)
+         ===================================================================== -->
+    <main id="main-content" class="hidden relative z-10 max-w-4xl mx-auto px-4 py-12 sm:py-16 space-y-20">
+
+        <!-- হিরো সেকশন (Hero Section) -->
+        <section class="text-center space-y-6 pt-4 fade-in">
+            <div class="inline-block px-4 py-1.5 rounded-full bg-white/70 border border-pink-200 text-pink-700 text-sm font-medium shadow-sm">
+                ✨ For My Favorite Person ✨
+            </div>
+            
+            <!-- মূল শিরোনাম (কাস্টমাইজযোগ্য) -->
+            <h1 class="text-4xl sm:text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-rose-700 via-pink-600 to-purple-700 leading-tight">
+                তোমার জন্য আমার ভালোবাসা
+            </h1>
+            
+            <p class="font-romantic text-2xl sm:text-3xl text-rose-600">
+                Every love story is beautiful, but ours is my favorite.
+            </p>
+
+            <!-- টাইপিং অ্যানিমেশন বক্স -->
+            <div class="glass-card max-w-2xl mx-auto rounded-2xl p-6 sm:p-8 mt-6">
+                <p id="typing-text" class="text-lg sm:text-xl text-rose-900 font-medium min-h-[4rem] leading-relaxed typing-cursor"></p>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             ৩. তোমাকে ভালোবাসার কারণগুলো (Flip Cards Section)
+             ক্লিক করলে কার্ড ঘুরে ভেতরের মেসেজ দেখাবে
+             ===================================================================== -->
+        <section class="space-y-8 fade-in">
+            <div class="text-center space-y-2">
+                <h2 class="text-3xl sm:text-4xl font-bold text-rose-900">তোমাকে ভালোবাসার কারণগুলো</h2>
+                <p class="text-rose-700/80 text-sm sm:text-base">কার্ডগুলোতে ক্লিক বা ট্যাপ করে মনের কথাগুলো পড়ে নাও 💕</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- কার্ড ১ -->
+                <div class="flip-card h-56" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front glass-card">
+                            <span class="text-4xl mb-3">😊</span>
+                            <h3 class="text-xl font-bold text-rose-800">কারণ #১</h3>
+                            <p class="text-sm text-pink-600 mt-1">ট্যাপ করে দেখো...</p>
+                        </div>
+                        <div class="flip-card-back shadow-xl">
+                            <p class="text-lg font-medium leading-relaxed">
+                                "তোমার ওই মিষ্টি হাসিটা দেখলে আমার সারাদিনের সব ক্লান্তি এক নিমেষেই দূর হয়ে যায়।"
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- কার্ড ২ -->
+                <div class="flip-card h-56" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front glass-card">
+                            <span class="text-4xl mb-3">🤍</span>
+                            <h3 class="text-xl font-bold text-rose-800">কারণ #২</h3>
+                            <p class="text-sm text-pink-600 mt-1">ট্যাপ করে দেখো...</p>
+                        </div>
+                        <div class="flip-card-back shadow-xl">
+                            <p class="text-lg font-medium leading-relaxed">
+                                "তুমি যেভাবে আমার ছোট ছোট বিষয়গুলোর খেয়াল রাখো, তা আমাকে পৃথিবীর সবচেয়ে সুখী মানুষ করে তোলে।"
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- কার্ড ৩ -->
+                <div class="flip-card h-56" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front glass-card">
+                            <span class="text-4xl mb-3">✨</span>
+                            <h3 class="text-xl font-bold text-rose-800">কারণ #৩</h3>
+                            <p class="text-sm text-pink-600 mt-1">ট্যাপ করে দেখো...</p>
+                        </div>
+                        <div class="flip-card-back shadow-xl">
+                            <p class="text-lg font-medium leading-relaxed">
+                                "তোমার সাথে থাকলে আমি কোনো ভণিতা ছাড়াই নিজের মতো থাকতে পারি। তুমি আমার সবচেয়ে নিরাপদ আশ্রয়।"
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- কার্ড ৪ -->
+                <div class="flip-card h-56" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front glass-card">
+                            <span class="text-4xl mb-3">👀</span>
+                            <h3 class="text-xl font-bold text-rose-800">কারণ #৪</h3>
+                            <p class="text-sm text-pink-600 mt-1">ট্যাপ করে দেখো...</p>
+                        </div>
+                        <div class="flip-card-back shadow-xl">
+                            <p class="text-lg font-medium leading-relaxed">
+                                "তোমার চোখের দিকে তাকালে আমি আমার পুরো পৃথিবীটাকে খুঁজে পাই।"
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- কার্ড ৫ -->
+                <div class="flip-card h-56" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front glass-card">
+                            <span class="text-4xl mb-3">🌹</span>
+                            <h3 class="text-xl font-bold text-rose-800">কারণ #৫</h3>
+                            <p class="text-sm text-pink-600 mt-1">ট্যাপ করে দেখো...</p>
+                        </div>
+                        <div class="flip-card-back shadow-xl">
+                            <p class="text-lg font-medium leading-relaxed">
+                                "তুমি শুধু আমার ভালোবাসা নও, তুমি আমার সবচেয়ে ভালো বন্ধু এবং জীবনের সেরা উপহার।"
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- কার্ড ৬ -->
+                <div class="flip-card h-56" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front glass-card">
+                            <span class="text-4xl mb-3">♾️</span>
+                            <h3 class="text-xl font-bold text-rose-800">কারণ #৬</h3>
+                            <p class="text-sm text-pink-600 mt-1">ট্যাপ করে দেখো...</p>
+                        </div>
+                        <div class="flip-card-back shadow-xl">
+                            <p class="text-lg font-medium leading-relaxed">
+                                "আসলে তোমাকে ভালোবাসার কোনো নির্দিষ্ট কারণ নেই—তুমি যেমন, ঠিক তেমনটাকেই আমি ভালোবাসি।"
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             ৪. আমাদের বিশেষ মুহূর্ত (Our Special Moments / Timeline)
+             এখানে আপনারা আপনাদের নিজস্ব তারিখ ও স্মৃতি যোগ করতে পারেন
+             ===================================================================== -->
+        <section class="space-y-8 fade-in">
+            <div class="text-center space-y-2">
+                <h2 class="text-3xl sm:text-4xl font-bold text-rose-900">আমাদের বিশেষ মুহূর্তগুলো</h2>
+                <p class="font-romantic text-2xl text-pink-600">Our Beautiful Timeline</p>
+            </div>
+
+            <div class="relative border-l-4 border-pink-300 ml-4 sm:ml-8 space-y-8 py-2">
+                
+                <!-- মুহূর্ত ১ (কাস্টমাইজ করুন) -->
+                <div class="relative pl-8">
+                    <div class="absolute -left-[14px] top-1 w-6 h-6 rounded-full bg-pink-500 border-4 border-white shadow"></div>
+                    <div class="glass-card rounded-2xl p-6 hover:shadow-lg transition">
+                        <span class="text-xs font-bold uppercase tracking-wider text-pink-600 bg-pink-100 px-3 py-1 rounded-full">
+                            প্রথম পরিচয় • [তারিখ লিখুন, যেমন: ১৪ ফেব্রুয়ারি]
+                        </span>
+                        <h3 class="text-xl font-bold text-rose-900 mt-3">যেদিন প্রথম কথা হলো ✨</h3>
+                        <p class="text-rose-800/90 mt-2 leading-relaxed">
+                            সেই দিনটার কথা আজও স্পষ্ট মনে আছে। প্রথম দেখাতেই বা প্রথম কথাতেই বুঝেছিলাম, তুমি অন্য সবার চেয়ে আলাদা।
+                        </p>
+                    </div>
+                </div>
+
+                <!-- মুহূর্ত ২ (কাস্টমাইজ করুন) -->
+                <div class="relative pl-8">
+                    <div class="absolute -left-[14px] top-1 w-6 h-6 rounded-full bg-rose-500 border-4 border-white shadow"></div>
+                    <div class="glass-card rounded-2xl p-6 hover:shadow-lg transition">
+                        <span class="text-xs font-bold uppercase tracking-wider text-rose-600 bg-rose-100 px-3 py-1 rounded-full">
+                            বিশেষ দিন • [তারিখ লিখুন]
+                        </span>
+                        <h3 class="text-xl font-bold text-rose-900 mt-3">আমাদের প্রথম একসাথে কাটানো সময় ☕</h3>
+                        <p class="text-rose-800/90 mt-2 leading-relaxed">
+                            সময় যেন চোখের পলকে কেটে গিয়েছিল। তোমার সাথে কাটানো প্রতিটি মুহূর্ত আমার জীবনের সেরা স্মৃতি হয়ে আছে।
+                        </p>
+                    </div>
+                </div>
+
+                <!-- মুহূর্ত ৩ (কাস্টমাইজ করুন) -->
+                <div class="relative pl-8">
+                    <div class="absolute -left-[14px] top-1 w-6 h-6 rounded-full bg-purple-500 border-4 border-white shadow"></div>
+                    <div class="glass-card rounded-2xl p-6 hover:shadow-lg transition">
+                        <span class="text-xs font-bold uppercase tracking-wider text-purple-600 bg-purple-100 px-3 py-1 rounded-full">
+                            আজ এবং চিরকাল • Forever
+                        </span>
+                        <h3 class="text-xl font-bold text-rose-900 mt-3">হাতে হাত রেখে বাকিটা পথ 💖</h3>
+                        <p class="text-rose-800/90 mt-2 leading-relaxed">
+                            সামনের দিনগুলোতেও এভাবেই তোমার পাশে থাকতে চাই, সুখে-দুঃখে সবসময় তোমার হাতটা ধরে রাখতে চাই।
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             ৫. মজার প্রশ্ন সেকশন (Interactive Proposal / Question Section)
+             'হ্যাঁ' বাটনে কনফেত্তি এবং 'না' বাটন মাউস/টাচ দেখলে পালিয়ে যাবে!
+             ===================================================================== -->
+        <section class="pt-6 pb-12 fade-in">
+            <div class="glass-card rounded-3xl p-8 sm:p-12 text-center max-w-2xl mx-auto border-2 border-pink-200/80 shadow-2xl relative overflow-hidden">
+                <div class="text-5xl mb-4">🥺👉👈</div>
+                <h2 class="text-3xl sm:text-4xl font-bold text-rose-900 mb-3">
+                    তুমি কি আমাকে ভালোবাসো?
+                </h2>
+                <p class="font-romantic text-2xl text-pink-600 mb-8">
+                    Do you love me?
+                </p>
+
+                <!-- বাটন কন্টেইনার -->
+                <div id="question-buttons" class="flex flex-wrap items-center justify-center gap-6 min-h-[80px] relative">
+                    <!-- হ্যাঁ (Yes) বাটন -->
+                    <button id="yes-btn" class="px-8 py-3.5 rounded-full bg-gradient-to-r from-pink-500 to-rose-600 text-white font-bold text-lg shadow-lg shadow-pink-500/40 hover:scale-110 active:scale-95 transition-all duration-300 cursor-pointer z-10">
+                        হ্যাঁ, অনেক ভালোবাসি! ❤️
+                    </button>
+
+                    <!-- না (No) বাটন - যা মাউস নিলে বা ট্যাপ করলে সরে যাবে -->
+                    <button id="no-btn" class="px-7 py-3.5 rounded-full bg-white text-rose-700 border border-rose-200 font-semibold text-lg shadow hover:bg-rose-50 transition-all duration-200 cursor-pointer">
+                        না 😜
+                    </button>
+                </div>
+
+                <!-- 'হ্যাঁ' বাটনে ক্লিক করার পর যে মেসেজ দেখাবে -->
+                <div id="love-response" class="hidden mt-6 p-6 rounded-2xl bg-gradient-to-r from-pink-500/10 to-rose-500/10 border border-pink-300 animate-bounce">
+                    <h3 class="text-2xl sm:text-3xl font-bold text-rose-700 mb-2">
+                        আমি জানতাম! 🥰🎉
+                    </h3>
+                    <p class="text-lg text-rose-900 font-medium">
+                        আমিও তোমাকে পৃথিবীর সবকিছুর চেয়ে বেশি ভালোবাসি! চিরকাল এভাবেই আমার পাশে থেকো। ❤️✨
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ফুটার (Footer) -->
+        <footer class="text-center text-rose-700/70 text-sm pb-8">
+            <p>Made with ❤️ specially for you</p>
+            <!-- এখানে নিজের নাম দিতে পারেন -->
+            <p class="mt-1 font-medium">ইতি, তোমার প্রিয় মানুষ</p>
+        </footer>
+
+    </main>
+
+    <!-- =====================================================================
+         জাভাস্ক্রিপ্ট লজিক (Animations & Interactivity)
+         ===================================================================== -->
+    <script>
+        // ১. ব্যাকগ্রাউন্ডে ভাসমান হার্ট তৈরি করা
+        function createFloatingHearts() {
+            const container = document.getElementById('hearts-container');
+            const heartSymbols = ['❤️', '💖', '💕', '🌸', '✨', '💗'];
+            
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.classList.add('floating-heart');
+                heart.innerText = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+                
+                // র‍্যান্ডম পজিশন, সাইজ ও গতি
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.fontSize = (Math.random() * 18 + 14) + 'px';
+                const duration = Math.random() * 6 + 6; // ৬ থেকে ১২ সেকেন্ড
+                heart.style.animationDuration = duration + 's';
+                
+                container.appendChild(heart);
+                
+                // অ্যানিমেশন শেষে এলিমেন্ট মুছে ফেলা
+                setTimeout(() => {
+                    heart.remove();
+                }, duration * 1000);
+            }, 600);
+        }
+
+        // পেজ লোড হলে ভাসমান হার্ট শুরু হবে
+        createFloatingHearts();
+
+        // ২. 'আমার হৃদয় খুলে দেখো' বাটনের কাজ
+        const entranceScreen = document.getElementById('entrance-screen');
+        const mainContent = document.getElementById('main-content');
+        const openHeartBtn = document.getElementById('open-heart-btn');
+
+        openHeartBtn.addEventListener('click', () => {
+            // হালকা কনফেত্তি ইফেক্ট
+            confetti({
+                particleCount: 60,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#ec4899', '#f43f5e', '#fb7185', '#fbcfe8']
+            });
+
+            // এনভেলপ স্ক্রিন ফেড আউট করে মূল পেজ দেখানো
+            entranceScreen.style.opacity = '0';
+            setTimeout(() => {
+                entranceScreen.classList.add('hidden');
+                mainContent.classList.remove('hidden');
+                startTypingEffect(); // টাইপিং অ্যানিমেশন শুরু
+            }, 700);
+        });
+
+        // ৩. হিরো সেকশনের টাইপিং অ্যানিমেশন (এখানে আপনার মেসেজ পরিবর্তন করতে পারেন)
+        const romanticQuote = "পৃথিবীর হাজারো মানুষের ভিড়ে আমার চোখ শুধু তোমাকেই খোঁজে। তুমি আমার প্রতিদিনের হাসির কারণ, আমার শান্তির ঠিকানা। অনেক ভালোবাসি তোমায়! ❤️";
+        let charIndex = 0;
+
+        function startTypingEffect() {
+            const typingElement = document.getElementById('typing-text');
+            if (charIndex < romanticQuote.length) {
+                typingElement.innerHTML += romanticQuote.charAt(charIndex);
+                charIndex++;
+                setTimeout(startTypingEffect, 55); // টাইপিং স্পিড
+            }
+        }
+
+        // ৪. দুষ্টু 'না (No)' বাটন যা কার্সর বা আঙুল নিলেই পালিয়ে যাবে
+        const noBtn = document.getElementById('no-btn');
+        
+        function moveNoButton() {
+            // স্ক্রিনের ভেতরে নিরাপদ দূরত্বে বাটনটিকে সরানো
+            const maxX = window.innerWidth - noBtn.offsetWidth - 40;
+            const maxY = window.innerHeight - noBtn.offsetHeight - 40;
+            
+            const randomX = Math.max(20, Math.floor(Math.random() * maxX));
+            const randomY = Math.max(20, Math.floor(Math.random() * maxY));
+            
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+            noBtn.style.zIndex = '50';
+        }
+
+        // ডেস্কটপে মাউস নিলে এবং মোবাইলে ট্যাপ করলে বাটন সরে যাবে
+        noBtn.addEventListener('mouseover', moveNoButton);
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault(); // ক্লিক হওয়া আটকাবে
+            moveNoButton();
+        });
+
+        // ৫. 'হ্যাঁ (Yes)' বাটনে ক্লিক করলে হার্ট কনফেত্তি ও ভালোবাসার মেসেজ
+        const yesBtn = document.getElementById('yes-btn');
+        const loveResponse = document.getElementById('love-response');
+        const questionButtons = document.getElementById('question-buttons');
+
+        yesBtn.addEventListener('click', () => {
+            // বাটনগুলো লুকিয়ে সুন্দর মেসেজ দেখানো
+            noBtn.style.display = 'none';
+            questionButtons.classList.add('hidden');
+            loveResponse.classList.remove('hidden');
+
+            // জমকালো কনফেত্তি উদযাপন
+            const duration = 4 * 1000;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 7,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#ec4899', '#e11d48', '#db2777', '#f472b6']
+                });
+                confetti({
+                    particleCount: 7,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#ec4899', '#e11d48', '#db2777', '#f472b6']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        });
+    </script>
+</body>
+</html>
+```
